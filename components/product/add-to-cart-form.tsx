@@ -2,14 +2,18 @@
 
 import { useState } from "react"
 import { ShoppingBag } from "lucide-react"
+import Link from "next/link"
+import { useCart } from "@/components/cart/cart-provider"
 import type { Size } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export function AddToCartForm({ jerseyId, sizes }: { jerseyId: string; sizes: Size[] }) {
   const [size, setSize] = useState<Size | null>(null)
+  const [added, setAdded] = useState(false)
+  const { add } = useCart()
 
   return (
-    <form className="flex flex-col gap-4" data-jersey-id={jerseyId} onSubmit={(event) => event.preventDefault()}>
+    <form className="flex flex-col gap-4" data-jersey-id={jerseyId} onSubmit={(event) => { event.preventDefault(); if (size) { add(jerseyId, size); setAdded(true) } }}>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-semibold">Tamanho</legend>
         <div className="flex flex-wrap gap-2">
@@ -42,6 +46,7 @@ export function AddToCartForm({ jerseyId, sizes }: { jerseyId: string; sizes: Si
         <ShoppingBag className="size-4" aria-hidden="true" />
         {size ? "Adicionar ao carrinho" : "Escolhe um tamanho"}
       </button>
+      {added && <p role="status" className="text-sm">Adicionada ao carrinho. <Link href="/carrinho" className="font-semibold underline">Ver carrinho</Link></p>}
     </form>
   )
 }

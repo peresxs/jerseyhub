@@ -11,6 +11,7 @@ const navLinks = [
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur">
+      <p className="bg-primary px-4 py-2 text-center text-xs text-primary-foreground">Protótipo académico · Imagens e preços ilustrativos · Sem vendas reais</p>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
         <Logo />
         <nav aria-label="Principal" className="hidden md:flex">

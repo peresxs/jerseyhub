@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { Barlow_Condensed, Inter } from "next/font/google"
 import { SiteHeader } from "@/components/site-header"
+import { CartProvider } from "@/components/cart/cart-provider"
 import { SiteFooter } from "@/components/site-footer"
 import "./globals.css"
 
@@ -28,9 +29,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="pt-PT" className={`${inter.variable} ${barlow.variable} bg-background`}>
       <body className="flex min-h-dvh flex-col font-sans antialiased">
-        <SiteHeader />
-        <div className="flex-1">{children}</div>
-        <SiteFooter />
+        <CartProvider>
+          <SiteHeader />
+          <div className="flex-1">{children}</div>
+          <SiteFooter />
+        </CartProvider>
       </body>
     </html>
   )
