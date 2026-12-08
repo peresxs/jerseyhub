@@ -12,7 +12,7 @@ interface Options {
 }
 
 const selectClass =
-  "h-11 w-full rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring"
+  "h-11 w-full rounded-lg border border-input bg-card px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring"
 
 export function CatalogFilters({ filters, options }: { filters: Filters; options: Options }) {
   const formRef = useRef<HTMLFormElement>(null)
@@ -25,7 +25,7 @@ export function CatalogFilters({ filters, options }: { filters: Filters; options
       action="/catalogo"
       role="search"
       key={JSON.stringify(filters)}
-      className="flex flex-col gap-4 rounded-lg border bg-card p-4"
+      className="flex flex-col gap-4 rounded-xl border bg-card p-4"
     >
       <div className="flex gap-2">
         <label htmlFor="q" className="sr-only">
@@ -43,12 +43,12 @@ export function CatalogFilters({ filters, options }: { filters: Filters; options
             defaultValue={filters.q}
             maxLength={80}
             placeholder="Ex.: Benfica, Brasil, Serie A, 2024/25"
-            className="h-11 w-full rounded-md border border-input bg-background pl-9 pr-3 text-sm"
+            className="h-11 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm"
           />
         </div>
         <button
           type="submit"
-          className="h-11 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90"
+          className="h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
         >
           Pesquisar
         </button>
@@ -118,7 +118,7 @@ export function CatalogFilters({ filters, options }: { filters: Filters; options
       </div>
 
       {hasFilters && (
-        <Link href="/catalogo" className="w-fit text-sm font-semibold underline underline-offset-4">
+        <Link href="/catalogo" className="w-fit text-sm font-semibold text-primary underline underline-offset-4">
           Limpar filtros
         </Link>
       )}

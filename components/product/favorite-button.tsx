@@ -23,7 +23,7 @@ export function FavoriteButton({
     return (
       <Link
         href="/entrar"
-        className="inline-flex h-11 shrink-0 items-center gap-2 rounded-md border bg-card px-4 text-sm font-semibold hover:border-primary"
+        className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border bg-card px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
       >
         <Heart className="size-4" aria-hidden="true" />
         Entrar para guardar
@@ -60,7 +60,7 @@ export function FavoriteButton({
         disabled={pending}
         aria-pressed={favorite}
         className={cn(
-          "inline-flex h-11 shrink-0 items-center gap-2 rounded-md border px-4 text-sm font-semibold transition-colors disabled:opacity-60",
+          "inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors disabled:opacity-60",
           favorite ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary",
         )}
       >

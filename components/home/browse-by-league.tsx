@@ -3,20 +3,20 @@ import { ArrowUpRight } from "lucide-react"
 
 export function BrowseByLeague({ leagues }: { leagues: string[] }) {
   return (
-    <section aria-labelledby="ligas" className="border-t bg-card">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-14">
-        <h2 id="ligas" className="font-display text-3xl font-extrabold uppercase md:text-4xl">
+    <section aria-labelledby="ligas" className="bg-muted">
+      <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-10 md:py-14">
+        <h2 id="ligas" className="text-2xl font-extrabold md:text-3xl">
           Explorar por liga
         </h2>
-        <ul className="flex flex-wrap gap-3">
+        <ul className="flex flex-wrap gap-2">
           {leagues.map((league) => (
             <li key={league}>
               <Link
                 href={`/catalogo?league=${encodeURIComponent(league)}`}
-                className="inline-flex h-11 items-center gap-2 rounded-full border px-5 font-medium transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-primary/15 bg-card px-4 text-sm font-medium transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
               >
                 {league}
-                <ArrowUpRight className="size-4" aria-hidden="true" />
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </Link>
             </li>
           ))}

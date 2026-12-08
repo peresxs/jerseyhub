@@ -1,17 +1,17 @@
 import type { Metadata, Viewport } from "next"
-import { Barlow_Condensed, Inter } from "next/font/google"
+import { Montserrat } from "next/font/google"
 import { SiteHeader } from "@/components/site-header"
-import { CartProvider } from "@/components/cart/cart-provider"
 import { SiteFooter } from "@/components/site-footer"
+import { MobileTabBar } from "@/components/mobile-tab-bar"
+import { CartProvider } from "@/components/cart/cart-provider"
 import { getCartItems } from "@/lib/cart"
 import { createClient } from "@/lib/supabase/server"
 import "./globals.css"
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
-const barlow = Barlow_Condensed({
+const montserrat = Montserrat({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-barlow",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-montserrat",
 })
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0b1b3a",
+  themeColor: "#116845",
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -33,12 +33,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const initialItems = await getCartItems(user?.id ?? null)
 
   return (
-    <html lang="pt-PT" className={`${inter.variable} ${barlow.variable} bg-background`}>
+    <html lang="pt-PT" className={`${montserrat.variable} bg-background`}>
       <body className="flex min-h-dvh flex-col font-sans antialiased">
         <CartProvider key={user?.id ?? "visitante"} userId={user?.id ?? null} initialItems={initialItems}>
           <SiteHeader />
           <div className="flex-1">{children}</div>
           <SiteFooter />
+          <MobileTabBar />
         </CartProvider>
       </body>
     </html>

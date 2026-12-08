@@ -4,49 +4,47 @@ import { ArrowRight } from "lucide-react"
 
 export function HomeHero() {
   return (
-    <section className="bg-primary text-primary-foreground">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-2 md:items-center md:py-20">
-        <div className="flex flex-col gap-6">
-          <p className="animate-rise font-display text-sm font-bold uppercase tracking-widest text-accent">
-            Seleções · Clubes · Retro
-          </p>
-          <h1
-            className="animate-rise text-balance font-display text-5xl font-extrabold uppercase leading-none md:text-7xl"
-            style={{ animationDelay: "80ms" }}
-          >
-            Veste a tua equipa. <span className="text-accent">Qualquer equipa.</span>
+    <section className="relative overflow-hidden bg-primary">
+      <Image
+        src="/hero-stadium.png"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover opacity-30"
+      />
+      <div
+        className="absolute inset-0 bg-gradient-to-r from-foreground/55 via-foreground/35 to-foreground/10"
+        aria-hidden="true"
+      />
+      <div className="relative mx-auto grid max-w-7xl items-center gap-2 px-4 py-8 md:grid-cols-[1.05fr_1fr] md:gap-8 md:py-12">
+        <div className="flex flex-col items-start gap-4 md:gap-5">
+          <h1 className="animate-rise text-4xl font-extrabold leading-[1.1] text-primary-foreground sm:text-5xl md:text-6xl">
+            Veste a tua <span className="text-accent">paixão.</span>
           </h1>
           <p
-            className="animate-rise max-w-md text-pretty leading-relaxed text-primary-foreground/80"
+            className="animate-rise max-w-sm text-pretty leading-relaxed text-primary-foreground/85 md:text-lg"
+            style={{ animationDelay: "80ms" }}
+          >
+            As melhores camisolas de futebol, num só lugar.
+          </p>
+          <Link
+            href="/catalogo"
+            className="animate-rise inline-flex h-12 items-center gap-2 rounded-full bg-accent px-7 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/90 md:text-base"
             style={{ animationDelay: "160ms" }}
           >
-            Camisolas de futebol de seleções e clubes de todo o mundo. Pesquisa por equipa, país, liga ou época e
-            encontra a tua em segundos.
-          </p>
-          <div className="animate-rise flex flex-wrap gap-3" style={{ animationDelay: "240ms" }}>
-            <Link
-              href="/catalogo"
-              className="inline-flex h-12 items-center gap-2 rounded-md bg-accent px-6 font-semibold text-accent-foreground transition-opacity hover:opacity-90"
-            >
-              Ver catálogo
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/catalogo?teamType=selecao"
-              className="inline-flex h-12 items-center rounded-md border border-primary-foreground/30 px-6 font-semibold transition-colors hover:bg-primary-foreground/10"
-            >
-              Seleções
-            </Link>
-          </div>
+            Explorar camisolas
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
         </div>
-        <div className="animate-rise relative aspect-[4/3] overflow-hidden rounded-lg" style={{ animationDelay: "200ms" }}>
+        <div className="relative h-56 w-full sm:h-72 md:h-[340px]">
           <Image
-            src="/hero-kitroom.png"
-            alt="Camisolas de várias equipas penduradas num balneário"
+            src="/hero-jerseys.png"
+            alt="Três camisolas de futebol: verde, branca e preta"
             fill
             priority
             sizes="(min-width: 768px) 50vw, 100vw"
-            className="object-cover"
+            className="scale-105 object-contain [mask-image:radial-gradient(ellipse_at_center,black_38%,transparent_68%)]"
           />
         </div>
       </div>
