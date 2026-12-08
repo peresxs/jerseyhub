@@ -1,0 +1,53 @@
+import Link from "next/link"
+import { Search, ShoppingBag, User } from "lucide-react"
+import { Logo } from "@/components/logo"
+
+const navLinks = [
+  { href: "/catalogo", label: "Catálogo" },
+  { href: "/catalogo?teamType=selecao", label: "Seleções" },
+  { href: "/catalogo?teamType=clube", label: "Clubes" },
+]
+
+export function SiteHeader() {
+  return (
+    <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+        <Logo />
+        <nav aria-label="Principal" className="hidden md:flex">
+          <ul className="flex items-center gap-6 text-sm font-medium">
+            {navLinks.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="text-muted-foreground transition-colors hover:text-foreground">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="flex items-center gap-1">
+          <Link
+            href="/catalogo"
+            className="flex size-10 items-center justify-center rounded-md hover:bg-muted"
+            aria-label="Pesquisar camisolas"
+          >
+            <Search className="size-5" aria-hidden="true" />
+          </Link>
+          <Link
+            href="/conta"
+            className="flex size-10 items-center justify-center rounded-md hover:bg-muted"
+            aria-label="A minha conta"
+          >
+            <User className="size-5" aria-hidden="true" />
+          </Link>
+          <Link
+            href="/carrinho"
+            className="flex size-10 items-center justify-center rounded-md hover:bg-muted"
+            aria-label="Carrinho"
+          >
+            <ShoppingBag className="size-5" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </header>
+  )
+}
