@@ -5,26 +5,24 @@ import { notFound } from "next/navigation"
 import { ChevronLeft } from "lucide-react"
 import { JerseyCard } from "@/components/jersey-card"
 import { AddToCartForm } from "@/components/product/add-to-cart-form"
-import { getAllJerseys, getJerseyBySlug, getRelatedJerseys } from "@/lib/catalog"
+import { FavoriteButton } from "@/components/product/favorite-button"
+import { getJerseyBySlug, getRelatedJerseys } from "@/lib/catalog"
+import { getFavoriteState } from "@/lib/favorites"
 import { formatPrice, kitLabels } from "@/lib/utils"
-
-export function generateStaticParams() {
-  return getAllJerseys().map((jersey) => ({ slug: jersey.slug }))
-}
 
 export async function generateMetadata({ params }: PageProps<"/camisola/[slug]">): Promise<Metadata> {
   const { slug } = await params
-  const jersey = getJerseyBySlug(slug)
+  const jersey = await getJerseyBySlug(slug)
   if (!jersey) return { title: "Camisola não encontrada" }
   return { title: jersey.name, description: jersey.description }
 }
 
 export default async function JerseyPage({ params }: PageProps<"/camisola/[slug]">) {
   const { slug } = await params
-  const jersey = getJerseyBySlug(slug)
+  const jersey = await getJerseyBySlug(slug)
   if (!jersey) notFound()
 
-  const related = getRelatedJerseys(jersey)
+  const [related, favorite] = await Promise.all([getRelatedJerseys(jersey), getFavoriteState(jersey.id)])
   const details = [
     { label: "Equipa", value: jersey.team },
     { label: "País", value: jersey.country },
@@ -56,9 +54,16 @@ export default async function JerseyPage({ params }: PageProps<"/camisola/[slug]
             <p className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
               {jersey.teamType === "selecao" ? "Seleção" : "Clube"} · {jersey.league}
             </p>
-            <h1 className="text-balance font-display text-4xl font-extrabold uppercase leading-none md:text-5xl">
-              {jersey.name}
-            </h1>
+            <div className="flex items-start justify-between gap-4">
+              <h1 className="text-balance font-display text-4xl font-extrabold uppercase leading-none md:text-5xl">
+                {jersey.name}
+              </h1>
+              <FavoriteButton
+                jerseyId={jersey.id}
+                initialFavorite={favorite.isFavorite}
+                isAuthenticated={favorite.isAuthenticated}
+              />
+            </div>
             <p className="text-2xl font-semibold">{formatPrice(jersey.price)}</p>
           </div>
           <p className="text-pretty leading-relaxed text-muted-foreground">{jersey.description}</p>

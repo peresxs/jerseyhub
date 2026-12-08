@@ -17,7 +17,7 @@ const pick = (value: string | string[] | undefined) => (typeof value === "string
 
 export default async function CatalogPage({ searchParams }: PageProps<"/catalogo">) {
   const params = await searchParams
-  const options = getFilterOptions()
+  const options = await getFilterOptions()
 
   const teamType = pick(params.teamType)
   const sort = pick(params.sort)
@@ -34,7 +34,7 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalogo
     sort: sortValues.includes(sort as Filters["sort"] & string) ? (sort as Filters["sort"]) : "relevancia",
   }
 
-  const results = searchJerseys(filters)
+  const results = await searchJerseys(filters)
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10">

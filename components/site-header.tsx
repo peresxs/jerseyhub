@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Search, ShoppingBag, User } from "lucide-react"
 import { Logo } from "@/components/logo"
+import { CartBadge } from "@/components/cart/cart-badge"
 
 const navLinks = [
   { href: "/catalogo", label: "Catálogo" },
@@ -42,10 +43,11 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/carrinho"
-            className="flex size-10 items-center justify-center rounded-md hover:bg-muted"
+            className="relative flex size-10 items-center justify-center rounded-md hover:bg-muted"
             aria-label="Carrinho"
           >
             <ShoppingBag className="size-5" aria-hidden="true" />
+            <CartBadge />
           </Link>
         </div>
       </div>

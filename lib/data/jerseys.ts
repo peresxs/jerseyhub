@@ -1,6 +1,7 @@
 import type { Jersey } from "@/lib/types"
 
-// Dados provisórios do protótipo. Serão migrados para tabelas Supabase na fase de esquema de dados.
+// Origem do catálogo inicial. A aplicação lê da base de dados; este ficheiro alimenta
+// `scripts/seed-catalog.mjs`, que sincroniza ligas, equipas, camisolas, tamanhos e imagens.
 export const jerseys: Jersey[] = [
   {
     id: "j01",

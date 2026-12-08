@@ -1,67 +1,152 @@
-import { jerseys } from "@/lib/data/jerseys"
-import type { CatalogFilters, Jersey } from "@/lib/types"
+import { createClient } from "@/lib/supabase/server"
+import type { CartCatalogItem, CatalogFilters, Jersey, KitType, Size, TeamType } from "@/lib/types"
 
-const normalize = (value: string) =>
-  value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+const BUCKET = "jerseys"
 
-export function getAllJerseys(): Jersey[] {
-  return jerseys
+export function jerseyImageUrl(path: string) {
+  if (!path) return "/placeholder.svg"
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`
 }
 
-export function getFeaturedJerseys(): Jersey[] {
-  return jerseys.filter((jersey) => jersey.featured)
+type CatalogRow = {
+  id: string
+  slug: string
+  name: string
+  season: string
+  kit: KitType
+  price_cents: number
+  description: string
+  featured: boolean
+  is_new: boolean
+  team: string
+  team_kind: TeamType
+  country: string
+  league: string | null
+  image_path: string
+  sizes: Size[] | null
 }
 
-export function getJerseyBySlug(slug: string): Jersey | undefined {
-  return jerseys.find((jersey) => jersey.slug === slug)
+const COLUMNS = "id, slug, name, season, kit, price_cents, description, featured, is_new, team, team_kind, country, league, image_path, sizes"
+
+function toJersey(row: CatalogRow): Jersey {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    team: row.team,
+    teamType: row.team_kind,
+    country: row.country,
+    league: row.league ?? "Sem liga",
+    season: row.season,
+    kit: row.kit,
+    price: row.price_cents / 100,
+    sizes: row.sizes ?? [],
+    image: jerseyImageUrl(row.image_path),
+    description: row.description,
+    featured: row.featured,
+    isNew: row.is_new,
+  }
 }
 
-export function getJerseyById(id: string): Jersey | undefined {
-  return jerseys.find((jersey) => jersey.id === id)
-}
-
-export function getRelatedJerseys(jersey: Jersey, limit = 4): Jersey[] {
-  return jerseys
-    .filter((item) => item.id !== jersey.id && (item.league === jersey.league || item.country === jersey.country))
-    .slice(0, limit)
-}
-
-export function searchJerseys(filters: CatalogFilters): Jersey[] {
-  const query = filters.q ? normalize(filters.q.trim()) : ""
-
-  const result = jerseys.filter((jersey) => {
-    if (filters.teamType && jersey.teamType !== filters.teamType) return false
-    if (filters.country && jersey.country !== filters.country) return false
-    if (filters.league && jersey.league !== filters.league) return false
-    if (filters.season && jersey.season !== filters.season) return false
-    if (query) {
-      const haystack = normalize([jersey.name, jersey.team, jersey.country, jersey.league, jersey.season].join(" "))
-      return query.split(/\s+/).every((term) => haystack.includes(term))
-    }
-    return true
+export async function searchJerseys(filters: CatalogFilters): Promise<Jersey[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc("search_jerseys", {
+    p_q: filters.q ?? null,
+    p_team_kind: filters.teamType ?? null,
+    p_country: filters.country ?? null,
+    p_league: filters.league ?? null,
+    p_season: filters.season ?? null,
+    p_sort: filters.sort ?? "relevancia",
   })
 
-  switch (filters.sort) {
-    case "preco-asc":
-      return [...result].sort((a, b) => a.price - b.price)
-    case "preco-desc":
-      return [...result].sort((a, b) => b.price - a.price)
-    case "nome":
-      return [...result].sort((a, b) => a.name.localeCompare(b.name, "pt"))
-    default:
-      return result
+  if (error) {
+    console.error("[catalog] search_jerseys:", error.message)
+    return []
+  }
+  return (data as CatalogRow[]).map(toJersey)
+}
+
+export async function getFeaturedJerseys(limit = 4): Promise<Jersey[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("catalog_jerseys")
+    .select(COLUMNS)
+    .eq("featured", true)
+    .order("name")
+    .limit(limit)
+
+  if (error) {
+    console.error("[catalog] getFeaturedJerseys:", error.message)
+    return []
+  }
+  return (data as CatalogRow[]).map(toJersey)
+}
+
+export async function getJerseyBySlug(slug: string): Promise<Jersey | undefined> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.from("catalog_jerseys").select(COLUMNS).eq("slug", slug).maybeSingle()
+
+  if (error) {
+    console.error("[catalog] getJerseyBySlug:", error.message)
+    return undefined
+  }
+  return data ? toJersey(data as CatalogRow) : undefined
+}
+
+export async function getRelatedJerseys(jersey: Jersey, limit = 4): Promise<Jersey[]> {
+  const supabase = await createClient()
+  const [byLeague, byCountry] = await Promise.all([
+    supabase.from("catalog_jerseys").select(COLUMNS).eq("league", jersey.league).neq("id", jersey.id).limit(limit),
+    supabase.from("catalog_jerseys").select(COLUMNS).eq("country", jersey.country).neq("id", jersey.id).limit(limit),
+  ])
+
+  if (byLeague.error) console.error("[catalog] getRelatedJerseys:", byLeague.error.message)
+  if (byCountry.error) console.error("[catalog] getRelatedJerseys:", byCountry.error.message)
+
+  const seen = new Set<string>()
+  const related: Jersey[] = []
+  for (const row of [...(byLeague.data ?? []), ...(byCountry.data ?? [])] as CatalogRow[]) {
+    if (seen.has(row.id)) continue
+    seen.add(row.id)
+    related.push(toJersey(row))
+    if (related.length === limit) break
+  }
+  return related
+}
+
+export async function getFilterOptions() {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc("catalog_filter_options")
+
+  if (error) {
+    console.error("[catalog] catalog_filter_options:", error.message)
+    return { countries: [], leagues: [], seasons: [] }
+  }
+
+  const row = (data as { countries: string[]; leagues: string[]; seasons: string[] }[] | null)?.[0]
+  return {
+    countries: row?.countries ?? [],
+    leagues: row?.leagues ?? [],
+    seasons: row?.seasons ?? [],
   }
 }
 
-const unique = (values: string[]) => Array.from(new Set(values)).sort((a, b) => a.localeCompare(b, "pt"))
+export async function getCartCatalog(): Promise<CartCatalogItem[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("catalog_jerseys")
+    .select("id, slug, name, price_cents, image_path")
+    .order("name")
 
-export function getFilterOptions() {
-  return {
-    countries: unique(jerseys.map((jersey) => jersey.country)),
-    leagues: unique(jerseys.map((jersey) => jersey.league)),
-    seasons: unique(jerseys.map((jersey) => jersey.season)).reverse(),
+  if (error) {
+    console.error("[catalog] getCartCatalog:", error.message)
+    return []
   }
+  return (data as { id: string; slug: string; name: string; price_cents: number; image_path: string }[]).map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    price: row.price_cents / 100,
+    image: jerseyImageUrl(row.image_path),
+  }))
 }

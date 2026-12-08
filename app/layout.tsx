@@ -3,6 +3,8 @@ import { Barlow_Condensed, Inter } from "next/font/google"
 import { SiteHeader } from "@/components/site-header"
 import { CartProvider } from "@/components/cart/cart-provider"
 import { SiteFooter } from "@/components/site-footer"
+import { getCartItems } from "@/lib/cart"
+import { createClient } from "@/lib/supabase/server"
 import "./globals.css"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
@@ -25,11 +27,15 @@ export const viewport: Viewport = {
   themeColor: "#0b1b3a",
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  const initialItems = await getCartItems(user?.id ?? null)
+
   return (
     <html lang="pt-PT" className={`${inter.variable} ${barlow.variable} bg-background`}>
       <body className="flex min-h-dvh flex-col font-sans antialiased">
-        <CartProvider>
+        <CartProvider key={user?.id ?? "visitante"} userId={user?.id ?? null} initialItems={initialItems}>
           <SiteHeader />
           <div className="flex-1">{children}</div>
           <SiteFooter />

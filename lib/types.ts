@@ -36,3 +36,5 @@ export interface CartItem {
   size: Size
   quantity: number
 }
+
+export type CartCatalogItem = Pick<Jersey, "id" | "slug" | "name" | "price" | "image">
