@@ -15,7 +15,7 @@ export function SiteHeader() {
       <p className="bg-primary px-4 py-2 text-center text-xs text-primary-foreground">Protótipo académico · Imagens e preços ilustrativos · Sem vendas reais</p>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
         <Logo />
-        <nav aria-label="Principal" className="hidden md:flex">
+        <nav aria-label="Principal" className="hidden md:block">
           <ul className="flex items-center gap-6 text-sm font-medium">
             {navLinks.map((link) => (
               <li key={link.href}>
@@ -51,6 +51,17 @@ export function SiteHeader() {
           </Link>
         </div>
       </div>
+      <nav aria-label="Secções" className="border-t md:hidden">
+        <ul className="mx-auto flex max-w-6xl items-center gap-5 overflow-x-auto px-4 py-2 text-sm font-medium">
+          {navLinks.map((link) => (
+            <li key={link.href} className="shrink-0">
+              <Link href={link.href} className="text-muted-foreground transition-colors hover:text-foreground">
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </header>
   )
 }
